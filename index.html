@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e1a24">
+<title>Минипрактики — Игра в человека</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="telegram-web-app.js"></script>
+<style>
+:root{--bg:#0e1a24;--line:#2a4558;--ink:#f4efe6;--muted:#a9b8c4;--orange:#f0793f;--orange-d:#c8502c;--gold:#f2c37b;
+--head:"Fira Sans Extra Condensed","DIN Condensed","Arial Narrow",Impact,sans-serif;--text:Onest,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(90% 55% at 100% 0%,rgba(46,92,120,.32),transparent 70%),radial-gradient(80% 50% at 0% 40%,rgba(46,92,120,.18),transparent 70%),
+ radial-gradient(110% 60% at 50% 112%,rgba(214,110,56,.26),transparent 68%),radial-gradient(60% 40% at 105% 72%,rgba(214,110,56,.10),transparent 70%)}
+.wrap{max-width:560px;margin:0 auto;padding:18px 18px 80px}
+h1,h2,h3{font-family:var(--head);text-transform:uppercase;line-height:.98;margin:0;font-weight:800;letter-spacing:.005em}
+p{margin:0 0 12px}
+.glass{border-radius:26px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.025) 70%,rgba(240,121,63,.04));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pill{display:inline-block;font:600 12px var(--text);color:#b6c4cf;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 11px;background:rgba(255,255,255,.05);margin:0 6px 6px 0}
+.pill.o{color:#ffd2b3;border-color:rgba(240,150,100,.55);background:rgba(240,121,63,.14)}
+.eyebrow{font:700 12px var(--text);letter-spacing:.14em;color:var(--orange);text-transform:uppercase;margin-bottom:10px}
+.screen{display:none;animation:fade .45s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* главная */
+.home h1{font-size:56px}.home h1 em{font-style:normal;color:var(--orange)}
+.home .lead{color:var(--muted);margin:14px 0 22px;font-size:17px}
+.pcard{position:relative;overflow:hidden;display:block;min-height:138px;padding:16px 16px 14px 43%;margin-bottom:12px;cursor:pointer;transition:transform .2s,border-color .2s}
+.pcard:active{transform:scale(.985)}
+.pcard .art{position:absolute;left:0;top:0;bottom:0;width:46%;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to right,#000 0%,#000 55%,transparent 100%);mask-image:linear-gradient(to right,#000 0%,#000 55%,transparent 100%)}
+.pcard .art img{display:block;width:100%;height:100%;object-fit:cover;object-position:30% 40%;mix-blend-mode:screen;opacity:.95}
+.pcard .txt{position:relative}
+.pcard b{display:block;font:800 21px/1 var(--head);text-transform:uppercase;letter-spacing:.02em}
+.pcard small{display:block;color:var(--muted);font-size:13px;margin:4px 0 6px;line-height:1.35}
+.pcard.main{background:linear-gradient(150deg,rgba(240,121,63,.50),rgba(224,96,46,.30) 62%,rgba(200,80,44,.2));border-color:rgba(255,165,110,.5);box-shadow:0 0 50px rgba(240,121,63,.2)}
+.pcard.main small{color:#ffe6d6}
+/* практика */
+.back{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font:600 14px var(--text);margin-bottom:14px;cursor:pointer}
+.hero h2{font-size:52px}.hero h2 em{font-style:normal;color:var(--orange)}
+.hero .lead{color:var(--muted);font-size:17px;margin:12px 0 14px}
+.stage{padding:22px 18px 20px;margin:18px 0;text-align:center;position:relative;overflow:hidden}
+.orbwrap{position:relative;width:260px;height:260px;margin:6px auto 12px}
+
+.orb{will-change:transform;position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 32%,rgba(255,214,176,.95),rgba(240,121,63,.85) 42%,rgba(122,45,18,.75));box-shadow:0 0 80px rgba(240,121,63,.5),inset 0 0 40px rgba(255,255,255,.18);transform:scale(.55);transition:transform 4s cubic-bezier(.4,0,.3,1)}
+.ring{position:absolute;inset:-6px;border-radius:50%;border:1.5px solid rgba(255,255,255,.14)}
+.orbtxt{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+.orbtxt b{display:block;font:800 40px var(--head);text-transform:uppercase;letter-spacing:.04em;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.orbtxt span{display:block;font:800 74px/0.9 var(--head);text-shadow:0 2px 16px rgba(0,0,0,.4)}
+.stat{display:flex;justify-content:center;gap:10px;margin:2px 0 14px}
+.presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 8px}
+.pnote{color:#d7dfe6;font:600 14px var(--text);margin:0 0 6px;min-height:20px}
+.preset{font:700 14px var(--text);color:var(--muted);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer}
+.preset.on{color:#fff;background:var(--orange-d);border-color:var(--orange-d)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:800 20px var(--head);text-transform:uppercase;letter-spacing:.04em;color:#fff;padding:14px 30px;border-radius:999px;border:1px solid rgba(255,165,110,.55);background:linear-gradient(150deg,rgba(240,121,63,.7),rgba(200,80,44,.5));box-shadow:0 0 36px rgba(240,121,63,.3);cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.25);box-shadow:none;font-size:16px;padding:10px 20px}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:13px;margin-top:12px}
+/* плеер */
+.player .time{display:flex;justify-content:space-between;font:600 13px var(--text);color:var(--muted);margin:6px 2px 16px}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.12);position:relative;cursor:pointer;margin-top:14px;touch-action:none}
+.bar::before{content:"";position:absolute;left:0;right:0;top:-14px;bottom:-14px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--orange));width:0}
+.bar b{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 12px rgba(240,121,63,.8);margin-left:-8px;left:0}
+.wave{display:flex;gap:4px;align-items:center;justify-content:center;height:72px;margin:8px 0 2px}
+.wave i{width:5px;border-radius:3px;background:linear-gradient(var(--gold),var(--orange));height:6px;opacity:.6;transition:opacity .4s}
+.wave.on i{opacity:1}
+.wave.fb.on i{animation:wv 1.3s ease-in-out infinite}
+@keyframes wv{50%{height:54px}}
+/* блоки */
+.sec{margin:26px 0 0}
+.sec h3{font-size:30px;margin-bottom:12px}
+.sec h3 em{font-style:normal;color:var(--orange)}
+.card{padding:16px 17px;margin-bottom:10px}
+.card p:last-child{margin:0}
+.step{display:flex;gap:14px;padding:14px 16px;margin-bottom:10px;align-items:flex-start}
+.step .n{flex:none;width:36px;height:36px;border-radius:50%;border:1.2px solid rgba(240,121,63,.8);color:#f6a070;display:grid;place-items:center;font:800 18px var(--head);background:rgba(240,121,63,.07)}
+.step b{display:block;font:800 18px/1.1 var(--head);text-transform:uppercase;letter-spacing:.02em}
+.step small{display:block;color:#9fb0bd;font-size:14px;margin-top:3px;line-height:1.4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ok,.no{padding:14px 15px}
+.ok b,.no b{display:block;font:800 17px var(--head);text-transform:uppercase;margin-bottom:6px}
+.ok b{color:#9fe0b4}.no b{color:#ffb08a}
+.ok p,.no p{font-size:14px;margin:0 0 6px;color:#d7dfe6}
+.warn{padding:14px 16px;border-radius:22px;background:linear-gradient(150deg,rgba(244,239,230,.24),rgba(244,239,230,.09));border:1px solid rgba(244,239,230,.3);display:flex;gap:12px;font-size:14.5px}
+.warn i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#2a1308;display:grid;place-items:center;font:800 16px var(--head);font-style:normal}
+/* вопросы */
+.q{border-radius:20px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);margin-bottom:8px;overflow:hidden}
+.q button{all:unset;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;box-sizing:border-box;padding:16px 16px;cursor:pointer;font:600 17px/1.3 var(--text)}
+.q button::after{content:"+";flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(240,121,63,.22);border:1px solid rgba(255,165,110,.6);color:#ffd2b3;font:800 24px/1 var(--head)}
+.q.open button::after{content:"−";background:var(--orange-d);color:#fff}
+.q .a{max-height:0;overflow:hidden;transition:max-height .4s ease;padding:0 16px;color:#d7dfe6;font-size:16px;line-height:1.55}
+.q.open .a{max-height:520px;padding-bottom:16px}
+.qhint{color:var(--muted);font-size:14px;margin:-4px 0 12px}
+.cta{margin-top:24px;padding:18px;background:linear-gradient(150deg,rgba(240,121,63,.45),rgba(200,80,44,.2));border-color:rgba(255,165,110,.45)}
+.cta b{display:block;font:800 24px var(--head);text-transform:uppercase;margin-bottom:6px}
+
+/* подготовка и большая кнопка */
+.prep .intro{color:#d7dfe6;margin:0 0 14px}
+.poses{display:grid;gap:8px;margin-bottom:10px}
+.pose{display:flex;gap:14px;align-items:stretch;padding:10px}
+.pose>div:last-child{align-self:center;padding:4px 8px 4px 0}
+.pbox{flex:none;width:46%;display:grid;place-items:center;border-radius:18px;background:radial-gradient(120% 90% at 50% 100%,rgba(240,121,63,.10),rgba(255,255,255,.035) 70%);border:1px solid rgba(255,255,255,.10);overflow:hidden}
+.pbox img{display:block;width:100%;height:auto}
+.pose b{display:block;font:800 19px var(--head);text-transform:uppercase;letter-spacing:.03em}
+.pose small{display:block;color:#9fb0bd;font-size:13.5px;line-height:1.4;margin-top:4px}
+.big{display:flex;width:100%;flex-direction:column;align-items:center;gap:3px;margin:18px 0 6px;padding:18px 20px;font-size:30px;border-radius:28px}
+.big small{font:500 14px var(--text);text-transform:none;letter-spacing:0;color:#ffe6d6}
+.prepstep{display:flex;gap:12px;align-items:center;margin:22px 0 10px}
+.prepstep .n{flex:none;width:34px;height:34px;border-radius:50%;border:1.2px solid rgba(240,121,63,.8);color:#f6a070;display:grid;place-items:center;font:800 18px var(--head);background:rgba(240,121,63,.07)}
+.prepstep b{font:800 22px/1 var(--head);text-transform:uppercase}
+.prepnote{color:#a9b8c4;font-size:14px;margin:0 0 10px}
+details.again{margin:18px 0}
+details.again summary{cursor:pointer;list-style:none;padding:14px 16px;border-radius:20px;border:1px solid rgba(255,165,110,.45);background:linear-gradient(150deg,rgba(240,121,63,.22),rgba(240,121,63,.06));font:800 20px var(--head);text-transform:uppercase;letter-spacing:.03em;display:flex;justify-content:space-between;align-items:center}
+details.again summary small{display:block;font:500 13px var(--text);text-transform:none;letter-spacing:0;color:#d7dfe6;margin-top:3px}
+details.again summary::after{content:"+";color:var(--orange);font:800 22px var(--head)}
+details[open].again summary::after{content:"−"}
+details.again[open] .prep{margin-top:16px}
+details.again summary::-webkit-details-marker{display:none}
+.foot{text-align:center;color:#6f8696;font-size:12px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* ============ ДАННЫЕ: новая практика = новый объект ============ */
+const PRACTICES = [
+{
+ id:"teplo", art:"teplo", artPos:"50% 0%", main:true, type:"audio",
+ title:"Тепло здесь", accent:"здесь", tag:"аудиопрактика", duration:"15 минут", pose:"сидя или лёжа",
+ short:"Возвращает телу ощущение опоры и тепла: когда тревожно, одиноко или после расставания.",
+ lead:"Голосовая практика: длинный выдох, опора, тёплая ладонь на груди и слово «здесь». Слушай, пока тело само не замедлится.",
+ audio:{src:"audio/teplo_zdes_den.mp3", dur:893, wave:"teplo", label:"Тепло здесь · день"},
+ warm:{presets:[{n:"4 · 6",ph:[4,6]},{n:"4 · 8",ph:[4,8]},{n:"2 вдоха · 8",sigh:[1.4,1.1,8]}],rounds:6,def:1},
+ prepIntro:"Не торопись. Практике нужно совсем немного: удобное положение и спокойный выдох. Сначала устроимся, потом чуть потренируем дыхание, и только потом включим голос.",
+ poses:[["sit","Сидя в кресле","Спина и голова опираются, руки свободно лежат на подлокотниках, стопы на полу"],["lie","Лёжа на спине","Руки вдоль тела, под головой подушка. Если тянет поясницу, подложи под колени валик или плед"]],
+ poseNote:"Выбери то, что приятнее телу сегодня.",
+ warmText:"Нажми «Начать» и дыши за кругом: вдох носом, пауза, выдох через рот, снова пауза. Начни с выдоха на 8, он тормозит тревогу сильнее. Потом по желанию попробуй выдох на 6 и «2 вдоха · 8» (два неспешных вдоха и один длинный выдох). Найди тот, в котором тебе комфортнее всего, и дыши так же во время практики. Если выдох на 8 даётся тяжело, останься на 6: темп можно менять.",
+ does:"Практика соединяет несколько простых вещей, которые тело понимает без слов: опору под телом, длинный выдох, тепло и прикосновение, повторяющийся якорь «здесь». Внимание уходит из мыслей в ощущения, дыхание замедляется, и система тревоги получает сигнал: сейчас безопасно.",
+ focus:["На ощущении опоры: где тело касается стула, кровати, пола.","На выдохе: пусть он будет чуть длиннее вдоха.","На тепле ладони на груди (если пока не получается, просто на ощущении в груди).","На слове «здесь»: повторяй его про себя, когда голос замолкает."],
+ feel:"Не нужно ничего «почувствовать правильно». Чаще всего замечают: тело тяжелеет, дыхание само замедляется, в груди становится теплее или тише, мысли идут реже. Если пока ничего — это тоже нормально, эффект накапливается от раза к разу.",
+ steps:[["Устройся","Сядь или ляг так, чтобы телу ничего не нужно было держать. Телефон рядом, наушники по желанию."],["Включи запись","Закрой глаза или опусти взгляд. Дальше просто слушай."],["Дыши по подсказке","Голос подскажет, когда удлинить выдох и положить ладонь на грудь."],["Не бойся пауз","В паузах ничего не нужно делать: тело работает само."],["Вернись","В конце потянись, сделай глоток воды, оглядись: «я здесь»."]],
+ do:["Слушать днём или вечером, лёжа или сидя","Остановить запись, если стало некомфортно","Повторять 5–7 дней подряд"],
+ dont:["Слушать за рулём","Заставлять себя расслабляться","Оценивать, «получилось» или нет"],
+ faq:[["А если я уснула?","Это нормально, особенно вечером. Запись можно слушать и перед сном."],["Нужны ли наушники?","Не обязательно, но с ними голос и паузы воспринимаются глубже."],["Что, если станет грустно или появятся слёзы?","Такое бывает: тело отпускает напряжение. Сделай паузу, положи ладонь на грудь, подыши. Практику можно остановить в любой момент."],["Как часто слушать?","Можно каждый день. Многим хватает 5–7 раз подряд, чтобы почувствовать разницу."],["Почему именно ладонь на груди?","Тёплое прикосновение тело читает как сигнал безопасности. Это не лечение, а приём, который помогает замедлиться."]]
+},
+{
+ id:"duh", art:"duh", type:"breath",
+ title:"Выдох длиннее вдоха", accent:"длиннее", tag:"дыхание", duration:"3 минуты", pose:"сидя или стоя",
+ short:"Быстро снижает напряжение: когда накрыло, нервничаешь или не можешь уснуть.",
+ lead:"Запусти счётчик и дыши за кругом: он растёт на вдохе и сжимается на выдохе. Выдох всегда длиннее.",
+ presets:[{n:"4 · 6",ph:[4,6]},{n:"4 · 8",ph:[4,8]},{n:"5 · 7",ph:[5,7]},{n:"2 вдоха · 8",sigh:[1.4,1.1,8]}], rounds:10, def:1,
+ does:"На выдохе сердце замедляется, и усиливается влияние блуждающего нерва: тормозящей части нервной системы. Поэтому выдох длиннее вдоха работает как педаль тормоза для тревоги. Это самый быстрый телесный способ сказать себе «я справляюсь».",
+ focus:["На движении живота и нижних рёбер.","На долгом, ровном выдохе без усилия.","На счёте: он занимает ум, пока тело замедляется."],
+ feel:"К 5–6 циклу многие замечают: плечи опускаются, дыхание становится ровнее, мысли замедляются. Если закружилась голова — дыши обычно минуту и начни с 4 · 6.",
+ steps:[["Сядь удобно","Спина свободна, плечи опущены, одна ладонь на животе."],["Вдох носом","Мягко, как будто нюхаешь тёплый чай."],["Выдох через рот","Тонкой струйкой, как через трубочку, чуть длиннее вдоха."],["10 циклов","Если нужно — ещё столько же. Без насилия над дыханием."]],
+ do:["Дышать мягко, без напряжения","Начинать с 4 · 6, потом 4 · 8","Закрыть глаза, если комфортно"],
+ dont:["Задерживать дыхание","Дышать «до головокружения»","Тянуть вдох силой"],
+ faq:[["Почему именно выдох?","Вдох слегка ускоряет сердце, выдох замедляет. Удлиняя выдох, мы увеличиваем долю замедления."],["Сколько делать?","От 1 до 5 минут. Для сна можно дольше и тише."],["Чем отличается 4·6 от 4·8?","Чем длиннее выдох, тем сильнее тормозящий эффект. Начни с 4 · 6: это легче."],["Закружилась голова","Дыши как обычно минуту. В следующий раз сделай вдох короче и мягче."],["Можно ли при тревоге на людях?","Да: дыши незаметно, считай про себя."],["Что за «2 вдоха · 8»?","Два неспешных вдоха носом с паузами (вдох, пауза, вдох, пауза: 5 счетов) и длинный выдох ртом на 8 счетов. Второй вдох дополняет лёгкие. Это «циклический вздох»: в исследовании Стэнфорда 2023 года пять минут в день таких вздохов улучшали настроение сильнее, чем медитация осознанности. Хватает 1–3 минут."]]
+},
+{
+ id:"kulak", art:"kulak", type:"hold",
+ title:"Сожми кулак", accent:"кулак", tag:"напряжение и отпускание", duration:"2 минуты", pose:"сидя",
+ short:"Показывает, где в теле держится напряжение, и учит его отпускать.",
+ lead:"Сожми кулак на 10 секунд, затем отпусти и 30 секунд просто чувствуй руку. Контраст учит тело расслабляться.",
+ hold:{tense:10, release:30, rounds:2},
+ does:"Сначала мы намеренно напрягаем мышцу, а потом отпускаем. Контраст между «сжато» и «свободно» помогает заметить напряжение, которое мы обычно не замечаем, и показывает: расслабление можно вызвать сознательно.",
+ focus:["На ощущении в кулаке при сжатии.","После отпускания — на тепле, покалывании, пульсе в ладони.","На том, как рука становится тяжёлой."],
+ feel:"После отпускания рука кажется тёплой и тяжёлой. Часто так же становится легче в плечах и в животе: тело вспоминает, что отпускать можно.",
+ steps:[["Сожми","Сильно, но без боли. Держи 10 секунд."],["Заметь","Что устаёт? Что сжимается ещё: челюсть, плечи, живот?"],["Отпусти","Резко открой ладонь, положи на колено."],["Почувствуй","30 секунд: тепло, покалывание, пульс."]],
+ do:["Сжимать только руку","Заметить, где ещё напряжено","Повторить 2 раза"],
+ dont:["Сжимать до боли","Задерживать дыхание","Делать при судорогах и травмах руки"],
+ faq:[["Зачем сжимать, если надо расслабляться?","Мы не замечаем привычное напряжение. Сжатие делает его видимым, отпускание закрепляет разницу."],["Можно ли для других частей тела?","Да: плечи, челюсть, стопы. Начни с руки."],["Что если не почувствовал разницы?","Повтори ещё раз и сжимай чуть сильнее. Эффект часто виден со второго раза."]]
+}
+];
+/* ============ каркас ============ */
+const tg = window.Telegram && Telegram.WebApp;
+if (tg){ tg.ready(); tg.expand(); try{tg.setHeaderColor("#0e1a24");tg.setBackgroundColor("#0e1a24")}catch(e){} }
+const buzz = (t="light") => { try{ tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t) }catch(e){} };
+const $ = (s,r=document)=>r.querySelector(s);
+const app = $("#app");
+const fmt = s => { s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0") };
+let cleanup = null;
+
+function titleHtml(p){ return p.title.replace(p.accent, "<em>"+p.accent+"</em>"); }
+
+function home(){
+  cleanup && cleanup(); cleanup=null;
+  app.innerHTML = `<div class="home">
+   <div class="eyebrow">Игра в человека · минипрактики</div>
+   <h1>Тело <em>знает,</em><br>как успокоиться</h1>
+   <p class="lead">Короткие практики на каждый день: что делать, на чём держать внимание и что должно произойти. Выбери подходящую.</p>
+   ${PRACTICES.map(p=>`<div class="pcard glass ${p.main?"main":""}" data-id="${p.id}"><div class="art"><img src="img/art_${p.art}.webp" alt="" style="object-position:${p.artPos||"50% 50%"}"></div><div class="txt"><b>${p.title}</b><small>${p.short}</small><span class="pill ${p.main?"o":""}">${p.duration}</span><span class="pill">${p.tag}</span></div></div>`).join("")}
+   <div class="foot">Скоро: рука на груди, вагус за три минуты, «накрыло ночью»</div></div>`;
+  app.querySelectorAll(".pcard").forEach(c=>c.onclick=()=>go(c.dataset.id));
+  if (tg) tg.BackButton.hide();
+}
+
+function breathStage(b, hint){
+  return `<div class="stage glass"><div class="presets">${b.presets.map((x,i)=>`<span class="preset ${i===b.def?"on":""}" data-i="${i}">${x.n}</span>`).join("")}</div><p class="pnote" id="pnote"></p>
+     <div class="orbwrap"><div class="ring"></div><div class="orb" id="orb"></div><div class="orbtxt"><div><b id="ph">Готов</b><span id="cnt"></span></div></div></div>
+     <div class="stat"><span class="pill" id="rnd">0 из ${b.rounds}</span></div>
+     <div class="row"><button class="btn" id="go">Начать</button><button class="btn ghost" id="rs">Сброс</button></div>
+     <p class="hint">${hint}</p></div>`;
+}
+
+function practice(id){
+  const p = PRACTICES.find(x=>x.id===id); cleanup && cleanup(); cleanup=null;
+  let seen=false; try{ seen=!!localStorage.getItem("seen_"+id) }catch(e){}
+  const player = `<div class="stage glass player" id="player"><div class="wave" id="wave">${Array.from({length:24},(_,i)=>`<i style="animation-delay:${(i*37%13)/10}s"></i>`).join("")}</div>
+     <div class="bar" id="bar"><i id="barfill"></i><b id="knob"></b></div>
+     <div class="time"><span id="cur">0:00</span><span>${p.audio?fmt(p.audio.dur):""}</span></div>
+     <div class="row"><button class="btn ghost" id="b15">−15</button><button class="btn" id="play">Слушать</button><button class="btn ghost" id="f15">+15</button></div>
+     <p class="hint">${p.audio?p.audio.label:""} · лучше в наушниках. В любой момент можно остановить.</p>
+     <audio id="au" preload="none" src="${p.audio?p.audio.src:""}"></audio></div>`;
+  let top = "", stage = "", breathCfg = null;
+  if (p.type==="audio"){
+    const prep = `<div class="prep">
+       <p class="intro">${p.prepIntro}</p>
+       <div class="prepstep"><div class="n">1</div><b>Устройся</b></div>
+       <div class="poses">${p.poses.map(x=>`<div class="pose glass"><div class="pbox"><img src="img/${x[0]}.webp" alt="${x[1]}" loading="lazy"></div><div><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join("")}</div>
+       <p class="prepnote">${p.poseNote}</p>
+       <div class="prepstep"><div class="n">2</div><b>Потренируй дыхание</b></div>
+       <p class="prepnote">${p.warmText}</p>
+       ${breathStage(p.warm,"Круг растёт на вдохе и сжимается на выдохе. Следи за ним, не за мыслями.")}
+       <div class="prepstep"><div class="n">3</div><b>Включи запись</b></div></div>`;
+    breathCfg = p.warm;
+    top = `<button class="btn big" id="skip">К практике ▸<small>Уже знаешь практику? Сразу к записи</small></button><div class="sec" style="margin-top:30px"><h3>Если ты здесь <em>впервые</em></h3></div>${prep}${player}`;
+  }
+  if (p.type==="breath"){ stage = breathStage(p,"Круг растёт на вдохе и сжимается на выдохе. Следи за ним, не за мыслями."); breathCfg = p; }
+  if (p.type==="hold") stage = `<div class="stage glass"><div class="orbwrap"><div class="ring"></div><div class="orb" id="orb"></div><div class="orbtxt"><div><b id="ph">Готов</b><span id="cnt"></span></div></div></div>
+     <div class="stat"><span class="pill" id="rnd">0 из ${p.hold.rounds}</span></div>
+     <div class="row"><button class="btn" id="go">Начать</button><button class="btn ghost" id="rs">Сброс</button></div>
+     <p class="hint">Сожми кулак, когда круг станет красным, отпусти, когда начнёт сжиматься.</p></div>`;
+  app.innerHTML = `<div class="back" id="bk">‹ Все практики</div>
+   <div class="hero"><div class="eyebrow">${p.tag}</div><h2>${titleHtml(p)}</h2><p class="lead">${p.lead}</p>
+   <span class="pill o">${p.duration}</span><span class="pill">${p.pose}</span></div>
+   ${top}${stage}
+   <div class="sec"><h3>Для чего эта <em>практика</em></h3><div class="card glass"><p>${p.does}</p></div></div>
+   <div class="sec"><h3>На чём <em>концентрироваться</em></h3>${p.focus.map((t,i)=>`<div class="step glass"><div class="n">${i+1}</div><div><small style="color:#e1e8ee;font-size:15px;margin:0">${t}</small></div></div>`).join("")}</div>
+   <div class="sec"><h3>Что ты <em>почувствуешь</em></h3><div class="card glass"><p>${p.feel}</p></div></div>
+   <div class="sec"><h3>Как <em>выполнять</em></h3>${p.steps.map((s,i)=>`<div class="step glass"><div class="n">${i+1}</div><div><b>${s[0]}</b><small>${s[1]}</small></div></div>`).join("")}</div>
+   <div class="sec"><h3>Как себя <em>вести</em></h3><div class="two"><div class="ok glass"><b>Можно</b>${p.do.map(t=>`<p>· ${t}</p>`).join("")}</div><div class="no glass"><b>Не нужно</b>${p.dont.map(t=>`<p>· ${t}</p>`).join("")}</div></div></div>
+   <div class="sec"><div class="warn"><i>!</i><div>Ты в любой момент можешь остановиться, открыть глаза и пошевелиться. Выбирай то, что комфортно именно сейчас.</div></div></div>
+   <div class="sec"><h3>Короткие <em>вопросы</em></h3><p class="qhint">Нажми на вопрос, чтобы увидеть ответ</p>${p.faq.map(f=>`<div class="q"><button>${f[0]}</button><div class="a">${f[1]}</div></div>`).join("")}</div>
+   <div class="cta glass"><b>Хочется ещё?</b><p style="margin:0 0 12px;color:#ffe6d6">Другие минипрактики ждут на главной. Напиши автору, что хочешь добавить.</p><button class="btn ghost" id="more">К практикам</button></div>`;
+  $("#bk").onclick = $("#more").onclick = ()=>go("home");
+  app.querySelectorAll(".q button").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("open"));
+  if (tg) tg.BackButton.show();
+  window.scrollTo(0,0);
+  if (breathCfg) initBreath(breathCfg);
+  if (p.type==="audio"){ initAudio(p); $("#skip").onclick=()=>{ $("#player").scrollIntoView({behavior:"smooth",block:"center"}); buzz() }; }
+  if (p.type==="hold") initHold(p);
+}
+
+function onLeave(fn){ const prev=cleanup; cleanup=()=>{ prev&&prev(); fn() }; }
+
+/* ---- плеер ---- */
+/* столбики двигаются по заранее посчитанному спектру голоса (audio/wave_*.js): кадр берётся по currentTime */
+function initWave(p, au, wave){
+  const bars=[...wave.querySelectorAll("i")], H=64, MIN=6;
+  const fallback=()=>wave.classList.add("fb");           /* нет данных: красивая, но не привязанная анимация */
+  if (!p.audio.wave){ fallback(); return ()=>{}; }
+  let data=null, raf=null, level=bars.map(()=>0);
+  const sc=document.createElement("script");
+  sc.src=`audio/wave_${p.audio.wave}.js`;
+  sc.onload=()=>{ const w=(window.WAVES||{})[p.audio.wave]; if(!w){fallback();return}
+    const bin=atob(w.d), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    data={fps:w.fps,n:w.n,u,frames:Math.floor(u.length/w.n)}; };
+  sc.onerror=fallback; document.head.appendChild(sc);
+  const frame=()=>{
+    const playing=!au.paused && !au.ended;
+    for (let b=0;b<bars.length;b++){
+      let target=0;
+      if (data && playing){
+        const f=au.currentTime*data.fps, i=Math.min(data.frames-2,Math.max(0,Math.floor(f))), k=f-i;
+        const bi=Math.min(data.n-1,Math.round(b*(data.n-1)/(bars.length-1)));
+        target=(data.u[i*data.n+bi]*(1-k)+data.u[(i+1)*data.n+bi]*k)/255;
+      }
+      level[b]=target>level[b] ? level[b]+(target-level[b])*.6 : level[b]*.88+target*.12;   /* быстро вверх, плавно вниз */
+      bars[b].style.height=(MIN+level[b]*(H-MIN))+"px";
+    }
+    raf=requestAnimationFrame(frame);
+  };
+  raf=requestAnimationFrame(frame);
+  return ()=>{ cancelAnimationFrame(raf); sc.remove(); };
+}
+
+function initAudio(p){
+  const au=$("#au"), play=$("#play"), fill=$("#barfill"), knob=$("#knob"), cur=$("#cur"), wave=$("#wave"), bar=$("#bar");
+  const dur=()=> (isFinite(au.duration)&&au.duration>0) ? au.duration : p.audio.dur;
+  const upd=()=>{ const r=Math.min(1,au.currentTime/dur()); fill.style.width=r*100+"%"; knob.style.left=r*100+"%"; cur.textContent=fmt(au.currentTime); };
+  au.onplay=()=>{ play.textContent="Пауза"; wave.classList.add("on"); try{localStorage.setItem("seen_"+p.id,"1")}catch(e){} };
+  au.onpause=()=>{ play.textContent = au.ended ? "Ещё раз" : "Слушать"; wave.classList.remove("on"); };
+  au.onerror=()=>{ play.textContent="Слушать"; wave.classList.remove("on"); $(".player .hint").textContent="Запись не загрузилась. Проверь интернет и попробуй ещё раз."; };
+  play.onclick=()=>{ buzz(); if (au.paused){ const pr=au.play(); if (pr&&pr.catch) pr.catch(()=>au.onpause()); } else au.pause(); };
+  au.ontimeupdate=upd;
+  $("#b15").onclick=()=>{ au.currentTime=Math.max(0,au.currentTime-15); upd(); };
+  $("#f15").onclick=()=>{ au.currentTime=Math.min(dur()-1,au.currentTime+15); upd(); };
+  /* перемотка пальцем: тап и протяжка по полосе */
+  const seek=e=>{ const r=bar.getBoundingClientRect(); au.currentTime=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*dur(); upd(); };
+  let drag=false;
+  bar.onpointerdown=e=>{ drag=true; bar.setPointerCapture&&bar.setPointerCapture(e.pointerId); seek(e); };
+  bar.onpointermove=e=>{ if(drag) seek(e); };
+  bar.onpointerup=bar.onpointercancel=()=>{ drag=false; };
+  const stopWave=initWave(p, au, wave);
+  onLeave(()=>{ au.pause(); stopWave(); });
+}
+
+/* ---- общий движок фаз ----
+   phase: {name, sec, scale, from, anim?, quiet?, c?}
+   Круг двигается кадрами из JS (а не CSS-переходом), поэтому пауза замораживает его точно на месте. */
+function withFrom(phases){
+  return phases.map((ph,i)=>({...ph, from:(i?phases[i-1]:phases[phases.length-1]).scale}));
+}
+const ease = t => .5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,t)));
+function engine({phases, rounds, onPhase, onFrame, onDone}){
+  let raf=null, t0=0, idx=0, round=0, running=false, pausedEl=0, started=false;
+  function loop(){
+    let el=(performance.now()-t0)/1000;
+    while (el>=phases[idx].sec){                 /* while: догоняем, если вкладка подвисла */
+      el-=phases[idx].sec; t0+=phases[idx].sec*1000; idx++;
+      if (idx>=phases.length){ idx=0; round++; if (round>=rounds){ running=false; started=false; onDone(); return; } }
+      onPhase(phases[idx], idx, round);
+    }
+    onFrame(phases[idx], el);
+    raf=requestAnimationFrame(loop);
+  }
+  return {
+    play(){ if(running) return; if(!started){ started=true; idx=0; round=0; pausedEl=0; onPhase(phases[0],0,0); }
+            running=true; t0=performance.now()-pausedEl*1000; loop(); },
+    pause(){ if(!running) return; running=false; cancelAnimationFrame(raf); pausedEl=(performance.now()-t0)/1000; },
+    reset(){ running=false; cancelAnimationFrame(raf); idx=0; round=0; pausedEl=0; started=false; },
+    get running(){ return running }
+  };
+}
+
+/* общий пульт: кнопка Начать/Пауза/Продолжить, Сброс, автопауза при сворачивании */
+function runner({build, rs, go, onReset}){
+  let eng=null;
+  const startTxt="Начать";
+  go.onclick=()=>{ if(!eng) eng=build();
+    if (eng.running){ eng.pause(); go.textContent="Продолжить"; } else { eng.play(); go.textContent="Пауза"; } };
+  const reset=()=>{ eng&&eng.reset(); eng=null; go.textContent=startTxt; onReset(); };
+  rs.onclick=reset;
+  const vis=()=>{ if (document.hidden && eng && eng.running){ eng.pause(); go.textContent="Продолжить"; } };
+  document.addEventListener("visibilitychange", vis);
+  onLeave(()=>{ eng&&eng.reset(); document.removeEventListener("visibilitychange", vis); });
+  return { done(){ eng=null; go.textContent="Ещё раз"; }, reset };
+}
+
+/* ---- дыхание ----
+   Ритм без рывков: пауза после вдоха и такая же пауза после выдоха. Счёт идёт вверх, как считают про себя.
+   Обычный режим [вдох, выдох]: вдох, пауза 1 с, выдох.
+   «2 вдоха»: Вдох 1 (1,4 с) → пауза → Вдох 2 (1,4 с) → пауза → Выдох 8 с. Вдохи неспешные, не рывком. */
+const HOLD = 1;
+const schet = n => n+" "+(n%10===1&&n%100!==11?"счёт":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?"счёта":"счетов");
+function breathPhases(pr){
+  if (pr.sigh){ const [b,pause,ex]=pr.sigh, blk=Math.round(2*b+2*pause);
+    return withFrom([{name:"Вдох 1",sec:b,scale:.78,off:0,blk},{name:"Вдох 1",sec:pause,scale:.78,quiet:true,off:b,blk},
+                     {name:"Вдох 2",sec:b,scale:1,off:b+pause,blk},{name:"Вдох 2",sec:pause,scale:1,quiet:true,off:2*b+pause,blk},
+                     {name:"Выдох",sec:ex,scale:.55,off:0,blk:ex},{name:"Выдох",sec:pause,scale:.55,quiet:true,off:ex,blk:ex}]); }
+  const [i,e]=pr.ph, h=pr.hold!==undefined?pr.hold:HOLD;
+  return withFrom([{name:"Вдох",sec:i,scale:1,off:0,blk:i},{name:"Вдох",sec:h,scale:1,quiet:true,off:i,blk:i},{name:"Выдох",sec:e,scale:.55,off:0,blk:e},{name:"Выдох",sec:h,scale:.55,quiet:true,off:e,blk:e}]);
+}
+function rhythm(pr){
+  if (pr.sigh){ const [b,pause,ex]=pr.sigh; return `Вдох · пауза · вдох · пауза на ${schet(Math.round(2*b+2*pause))}, выдох на ${schet(ex)}, пауза`; }
+  return `Вдох на ${schet(pr.ph[0])}, пауза, выдох на ${schet(pr.ph[1])}, пауза`;
+}
+function initBreath(p){
+  let pr=p.presets[p.def]; const orb=$("#orb"), ph=$("#ph"), cnt=$("#cnt"), rnd=$("#rnd"), go=$("#go"), note=$("#pnote");
+  const setOrb=(s,tr="none")=>{ orb.style.transition=tr; orb.style.transform=`scale(${s})`; };
+  const r = runner({ go, rs:$("#rs"),
+    build:()=>engine({ phases:breathPhases(pr), rounds:p.rounds,
+      onPhase:(f,i,round)=>{ rnd.textContent=`${round+1} из ${p.rounds}`; if (f.quiet) return; ph.textContent=f.name; buzz(f.name==="Выдох"?"soft":"light"); },
+      onFrame:(f,el)=>{ setOrb(f.from+(f.scale-f.from)*ease(el/(f.anim||f.sec)));
+        cnt.textContent = Math.min(f.blk, Math.floor(f.off+el)+1); },
+      onDone:()=>{ ph.textContent="Готово"; cnt.textContent=""; setOrb(.8,"transform 3s ease"); rnd.textContent=`${p.rounds} из ${p.rounds}`;
+        try{ tg&&tg.HapticFeedback.notificationOccurred("success") }catch(e){}; r.done(); } }),
+    onReset:()=>{ ph.textContent="Готов"; cnt.textContent=""; rnd.textContent=`0 из ${p.rounds}`; setOrb(.55,"transform 1s ease"); } });
+  app.querySelectorAll(".preset").forEach(el=>el.onclick=()=>{
+    app.querySelectorAll(".preset").forEach(x=>x.classList.remove("on")); el.classList.add("on"); pr=p.presets[+el.dataset.i]; note.textContent=rhythm(pr); r.reset(); });
+  note.textContent=rhythm(pr); setOrb(.55);
+}
+
+/* ---- сожми и отпусти ---- */
+function initHold(p){
+  const orb=$("#orb"), ph=$("#ph"), cnt=$("#cnt"), rnd=$("#rnd"), go=$("#go"), H=p.hold;
+  const RED="radial-gradient(circle at 38% 32%,#ffb09a,#d6452a 45%,#6a1408)";
+  const setOrb=(s,tr="background 1s ease")=>{ orb.style.transition=tr; orb.style.transform=`scale(${s})`; };
+  const r = runner({ go, rs:$("#rs"),
+    build:()=>engine({ phases:withFrom([{name:"Сожми",sec:H.tense,scale:.9,anim:1,c:RED},{name:"Отпусти",sec:H.release,scale:.55,anim:3,c:""}]), rounds:H.rounds,
+      onPhase:(f,i,round)=>{ ph.textContent=f.name; orb.style.background=f.c; rnd.textContent=`${round+1} из ${H.rounds}`; buzz(i?"soft":"heavy"); },
+      onFrame:(f,el)=>{ setOrb(f.from+(f.scale-f.from)*ease(el/(f.anim||f.sec))); cnt.textContent=Math.ceil(f.sec-el); },
+      onDone:()=>{ ph.textContent="Готово"; cnt.textContent=""; orb.style.background=""; rnd.textContent=`${H.rounds} из ${H.rounds}`;
+        try{ tg&&tg.HapticFeedback.notificationOccurred("success") }catch(e){}; r.done(); } }),
+    onReset:()=>{ ph.textContent="Готов"; cnt.textContent=""; rnd.textContent=`0 из ${H.rounds}`; orb.style.background=""; setOrb(.55,"transform 1s ease, background 1s ease"); } });
+  setOrb(.55);
+}
+
+/* ---- маршруты ---- */
+function go(id){ location.hash = id==="home" ? "#/" : "#/p/"+id; }
+function route(){
+  const m=location.hash.match(/^#\/p\/(\w+)/);
+  if (m && PRACTICES.some(x=>x.id===m[1])) practice(m[1]); else home();
+}
+/* прямой вход в практику: ссылка ?p=teplo или t.me/бот/приложение?startapp=teplo */
+(function(){
+  const want = new URLSearchParams(location.search).get("p") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param);
+  if (want && PRACTICES.some(x=>x.id===want) && !/^#\/p\//.test(location.hash)) history.replaceState(null,"","#/p/"+want);
+})();
+if (tg) tg.BackButton.onClick(()=>go("home"));
+addEventListener("hashchange", route); route();
+</script>
+</body>
+</html>
